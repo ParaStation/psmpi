@@ -12,6 +12,7 @@
 #include "mpidimpl.h"
 #include "uthash.h"     /* for hash function */
 #include <unistd.h>
+#include <limits.h>
 #include <sys/types.h>
 #include "mpid_debug.h"
 
@@ -413,10 +414,11 @@ static
 int create_tag_from_port(const char *port_name, int *tag_out)
 {
     int tag = 0;
-    /* Use a hash function to create the tag */
+    /* Use a hash function to generate an integer value from the given port name. */
     HASH_FNV(port_name, strlen(port_name), tag);
 
-    *tag_out = tag;
+    /* Map the hash value to the valid MPI tag range [0, MPI_TAG_UB]. */
+    *tag_out = (int) (((unsigned) tag & INT_MAX) % ((unsigned) MPI_TAG_UB + (unsigned) 1));
 
     return MPI_SUCCESS;
 }
