@@ -24,6 +24,7 @@ doc/antora/antora.yml \
 doc/antora/modules/ROOT/images/psmpi-overview.svg \
 doc/antora/modules/ROOT/nav.adoc \
 doc/antora/modules/ROOT/pages/contributing.adoc \
+doc/antora/modules/ROOT/pages/extensions.adoc \
 doc/antora/modules/ROOT/pages/index.adoc \
 doc/antora/modules/ROOT/pages/installation.adoc \
 doc/antora/modules/ROOT/pages/requirements.adoc \
