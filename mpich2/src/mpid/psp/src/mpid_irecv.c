@@ -331,11 +331,7 @@ void prepare_recvreq(MPIR_Request * req, int tag, MPIR_Comm * comm, int attr)
 static
 void prepare_probereq(MPIR_Request * req, int tag, MPIR_Comm * comm, int attr)
 {
-    struct MPID_DEV_Request_recv *rreq = &req->dev.kind.recv;
-    pscom_request_t *preq = rreq->common.pscom_req;
-
     prepare_recvreq(req, tag, comm, attr);
-    preq->ops.recv_accept = cb_accept_data;
 }
 
 

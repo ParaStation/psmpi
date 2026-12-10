@@ -121,9 +121,9 @@ int sendrequest_prepare_data(MPIR_Request * req, const void *buf, MPI_Aint count
     preq->data = sreq->msg.msg;
 
     MPIR_STATUS_SET_COUNT(req->status, preq->data_len);
-    MPIR_STATUS_SET_CANCEL_BIT(req->status, FALSE)
+    MPIR_STATUS_SET_CANCEL_BIT(req->status, FALSE);
 
-        * len = preq->data_len;
+    *len = preq->data_len;
 
     return MPI_SUCCESS;
     /* --- */
