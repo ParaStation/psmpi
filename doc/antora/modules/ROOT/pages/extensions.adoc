@@ -1,0 +1,116 @@
+
+= Experimental Extensions
+
+ParaStation MPI includes several experimental extensions that go beyond the MPI
+standard.
+Some of these have been adopted from MPICH, while others have been implemented
+and added by the ParTec development team as the result of prototyping proposed
+standard extensions and/or research projects&mdash;with this section only
+addressing the latter.
+
+*Disclaimer:* Please note that all of these extensions are indeed _experimental_
+not only in terms of standardization but also with regard to their degree of
+maturity.
+Therefore, *no* guarantees can be made regarding their stability or even the
+correctness of the results in MPI runs.
+
+
+== Extensions for MPI Info Handling
+
+MPI info objects are generally limited to _scalar_ string-coded values.
+However, some key/value entries of an MPI info object may refer to a specific
+remote rank or a specific partition, for example.
+To create an info entry with one key but multiple values (i.e., with _array
+semantics_), ParaStation MPI offers the new `MPIX_Info_merge_from_array()`
+function, which merges multiple info objects from an array into a newly created
+info object.
+
+----
+MPIX_Info_merge_from_array(count, array_of_info, newinfo)
+  IN      count           number of info objects to be merged
+  IN      array_of_info   info objects (array of handles)
+  OUT     newinfo         info object created (handle)
+----
+
+The first argument (`count`) specifies the number of info objects in the
+array.
+The return value (`newinfo`) is a newly created info object that holds key/value
+pairs for all keys that occur in the objects in the array.
+If a key only occurs in one of the objects, then the value of this  key in the
+new object corresponds exactly to the value in the object of the array.
+If, on the other hand, identical keys occur in multiple objects in the array,
+then the value for the key in the newly created object is set to the string
+`"mpix_info_array_type"` and the possibly different values are still  stored
+internally but are no longer visible to the application.
+
+To go in the opposite direction, the following function can then be used to
+retrieve all the array values of an info object that has one or more entries
+containing the string `"mpix_info_array_type"`.
+For doing so, an array of existing info objects is passed to the function into
+which the array values are split together with their keys according to their
+indices.
+Values different from this string are copied together with their keys into all
+info objects of the given array.
+The number of info objects in the array is allowed to be smaller or larger than
+the actual number required to include all former array values of all keys.
+On return, the minimum number required to include all former array values of all
+keys is set in count.
+
+----
+MPIX_Info_split_into_array(count, array_of_info, info)
+  INOUT   count          number of info objects in array
+  INOUT   array_of_info  info objects (array of handles)
+  IN      info           info object to be split (handle)
+----
+
+To transfer values from one info object to another, one would first read out the
+value and then set this value with the same key for the other object.
+However, for values of the array type, this is not possible in a direct way.
+Therefore, ParaStation MPI also offers a new _key-specific_ dup function for
+info objects, which can be used for this purpose.
+
+----
+MPIX_Info_dup_key(info_src, key, info_dest)
+  IN      info_src       info source object (handle)
+  IN      key            key of value to be copied (string)
+  INOUT   info_dest      info destination object (handle)
+----
+
+Usage examples can be found in the ParaStation MPI source code tree under
+`psmpi/mpich2/test/mpi/parastation/info`.
+
+
+== User-Defined MPI Payload Compressors
+
+ParaStation MPI offers a mechanism that allows compression and decompression
+algorithms to be integrated _dynamically_ into the MPI library through a
+registration-based callback interface.
+This mechanism enables MPI to invoke compression routines transparently during
+communication, while leaving full control over algorithm selection and
+configuration to the application.
+For this purpose, ParaStation MPI introduces a new API function, which is
+inspired by the `MPI_Register_datarep()` function of the MPI I/O interface, see
+Sec. 14.5.3 in the MPI 5.0 standard.
+The signature of this new function is as follows:
+
+----
+MPIX_Register_compressor(name, req_init_fn, req_free_fn, deflate_fn, inflate_fn, deregister_fn, info, extra_state)
+  IN      name            compressor identifier (string)
+  IN      req_init_fn     callback function invoked to initialize a payload compressor for a communication request
+  IN      req_free_fn     callback function invoked to release resources allocated by the compressor for a request
+  IN      deflate_fn      callback function invoked to deflate a payload buffer before sending
+  IN      inflate_fn      callback function invoked to inflate a payload buffer after receiving again
+  IN      deregister_fn   callback function invoked when all resources are to be released at the end
+  IN      info            info object containing additional configuration data for the compressor
+  IN      extra_state     extra state for the functions of the compressor
+----
+
+A set of examples illustrating the use of this function and how to implement the
+corresponding callback functions can be found in the ParaStation MPI source code
+tree under `psmpi/mpich2/test/mpi/parastation/compr`.
+
+For more background information, please refer to the following paper:
+"Extending MPI for Portable Payload Compression"
+(https://doi.org/10.1007/978-3-032-40777-1_11[DOI:10.1007/978-3-032-40777-1_11]),
+published in Recent Advances in the Message Passing Interface. EuroMPI
+2026. Lecture Notes in Computer Science, vol 16979. Springer.
