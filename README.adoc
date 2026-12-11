@@ -17,6 +17,8 @@ include::doc/antora/modules/ROOT/pages/test-suite.adoc[leveloffset=+1]
 
 include::doc/antora/modules/ROOT/pages/contributing.adoc[leveloffset=+1]
 
+include::doc/antora/modules/ROOT/pages/extensions.adoc[leveloffset=+1]
+
 == How to cite
 
 Please cite at least one of the following options for references to ParaStation MPI in publications:
